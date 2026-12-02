@@ -31,164 +31,444 @@
   <script src="https://openpanel.dev.altcraft.com/op1.js" defer async></script>
   <style>
     :root {
-      --bg: #f6f7fb;
+      --bg: #f5f6fb;
       --card: #ffffff;
-      --text: #1c2333;
-      --muted: #5b6478;
-      --accent: #3b5bfd;
-      --accent-dark: #2a44c4;
-      --border: #e3e6ef;
-      --ok: #17945c;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e6e9f2;
+      --accent: #5b5bf5;
+      --accent-2: #8b5cf6;
+      --accent-soft: #eef0ff;
+      --ok: #0f9d63;
+      --ok-soft: #e7f8f0;
+      --shadow: 0 18px 45px -22px rgba(15, 23, 42, 0.28);
     }
     * { margin: 0; padding: 0; box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      background: var(--bg);
       color: var(--text);
+      background: var(--bg);
       line-height: 1.6;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
     }
-    nav {
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(90px);
+      z-index: -1;
+      pointer-events: none;
+    }
+    body::before {
+      width: 420px;
+      height: 420px;
+      top: -160px;
+      right: -120px;
+      background: rgba(139, 92, 246, 0.18);
+    }
+    body::after {
+      width: 380px;
+      height: 380px;
+      bottom: -180px;
+      left: -140px;
+      background: rgba(91, 91, 245, 0.14);
+    }
+    .site-header {
       position: sticky;
       top: 0;
-      background: var(--card);
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 1040px;
+      margin: 0 auto;
       padding: 14px 24px;
       display: flex;
-      gap: 24px;
       align-items: center;
-      z-index: 10;
+      justify-content: space-between;
+      gap: 16px;
     }
-    nav .brand { font-weight: 700; color: var(--accent); }
-    nav a {
-      color: var(--muted);
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      font-size: 18px;
+      color: var(--text);
       text-decoration: none;
-      font-size: 15px;
-      padding: 6px 10px;
-      border-radius: 6px;
     }
-    nav a:hover { background: var(--bg); color: var(--text); }
-    main { max-width: 880px; margin: 0 auto; padding: 40px 24px 80px; }
-    section {
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 6px 14px -6px rgba(91, 91, 245, 0.8);
+    }
+    .brand-mark svg { width: 16px; height: 16px; }
+    .tabs {
+      display: flex;
+      gap: 4px;
+      padding: 4px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.7);
+      border-radius: 12px;
+    }
+    .tab {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+      white-space: nowrap;
+    }
+    .tab:hover { color: var(--text); background: var(--accent-soft); }
+    .tab[aria-selected="true"] {
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 8px 18px -10px rgba(91, 91, 245, 0.9);
+    }
+    main {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 44px 24px 90px;
+    }
+    .panel {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 40px;
-      margin-bottom: 32px;
-      scroll-margin-top: 80px;
+      border-radius: 24px;
+      padding: 52px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 100px;
     }
-    h1 { font-size: 34px; margin-bottom: 12px; }
-    h2 { font-size: 24px; margin-bottom: 10px; }
-    p.lead { font-size: 17px; color: var(--muted); margin-bottom: 24px; }
+    .panel[hidden] { display: none; }
+    .panel.is-active { animation: panel-in 0.32s ease both; }
+    @keyframes panel-in {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(91, 91, 245, 0.16);
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 22px;
+    }
+    .eyebrow .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    h1 {
+      font-size: clamp(30px, 4.4vw, 46px);
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      margin-bottom: 18px;
+    }
+    .gradient-text {
+      background: linear-gradient(120deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    h2 {
+      font-size: 26px;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+    h3 { font-size: 17px; letter-spacing: -0.01em; margin-bottom: 6px; }
+    .lead {
+      font-size: 17px;
+      color: var(--muted);
+      max-width: 620px;
+      margin-bottom: 28px;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 40px; }
     .btn {
-      display: inline-block;
-      border: none;
-      border-radius: 8px;
-      padding: 12px 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid transparent;
+      border-radius: 11px;
+      padding: 12px 22px;
+      font-family: inherit;
       font-size: 15px;
-      font-weight: 600;
+      font-weight: 650;
       cursor: pointer;
-      transition: background 0.15s ease;
-      margin: 6px 8px 6px 0;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+      text-decoration: none;
     }
-    .btn-primary { background: var(--accent); color: #fff; }
-    .btn-primary:hover { background: var(--accent-dark); }
-    .btn-secondary { background: #eef1ff; color: var(--accent); }
-    .btn-secondary:hover { background: #dfe5ff; }
-    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
-    .btn-outline:hover { background: var(--bg); }
-    form { display: flex; flex-direction: column; gap: 14px; max-width: 420px; }
-    label { font-size: 14px; font-weight: 600; }
-    input {
-      padding: 11px 14px;
+    .btn:active { transform: translateY(1px); }
+    .btn-primary {
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 12px 24px -12px rgba(91, 91, 245, 0.9);
+    }
+    .btn-primary:hover { box-shadow: 0 16px 28px -12px rgba(91, 91, 245, 1); }
+    .btn-ghost {
+      color: var(--text);
+      background: #fff;
+      border-color: var(--border);
+    }
+    .btn-ghost:hover { background: var(--bg); }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      padding-top: 30px;
+      border-top: 1px solid var(--border);
+    }
+    .stat {
+      padding: 16px 18px;
       border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 15px;
-      background: var(--bg);
+      border-radius: 14px;
+      background: #fbfcff;
     }
-    input:focus { outline: 2px solid var(--accent); border-color: transparent; }
+    .stat strong { display: block; font-size: 20px; letter-spacing: -0.02em; }
+    .stat span { font-size: 13px; color: var(--muted); }
+    form { display: flex; flex-direction: column; gap: 18px; max-width: 460px; }
+    .field { display: flex; flex-direction: column; gap: 7px; }
+    label { font-size: 14px; font-weight: 650; }
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      font-family: inherit;
+      font-size: 15px;
+      color: var(--text);
+      background: #fbfcff;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(91, 91, 245, 0.12);
+      background: #fff;
+    }
     .form-success {
       display: none;
-      margin-top: 16px;
-      padding: 12px 16px;
-      background: #e8f7f0;
+      align-items: center;
+      gap: 10px;
+      margin-top: 20px;
+      padding: 13px 16px;
+      background: var(--ok-soft);
       color: var(--ok);
-      border-radius: 8px;
-      font-weight: 600;
+      border: 1px solid rgba(15, 157, 99, 0.2);
+      border-radius: 11px;
+      font-weight: 650;
+      font-size: 14px;
+      max-width: 460px;
     }
-    .hint { font-size: 13px; color: var(--muted); margin-top: 18px; }
+    .form-success.show { display: flex; }
+    .form-success svg { width: 18px; height: 18px; flex: none; }
+    .hint { font-size: 13px; color: var(--muted); margin-top: 20px; }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 26px;
+    }
+    .card {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 22px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: #fbfcff;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(91, 91, 245, 0.3);
+      box-shadow: 0 18px 30px -24px rgba(15, 23, 42, 0.5);
+    }
+    .card-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .card-icon svg { width: 20px; height: 20px; }
+    .card p { font-size: 14px; color: var(--muted); flex: 1; }
+    .card .btn { padding: 9px 16px; font-size: 14px; }
+    .promo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 24px;
+      padding: 10px 14px;
+      border: 1px dashed rgba(91, 91, 245, 0.4);
+      border-radius: 11px;
+      background: var(--accent-soft);
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .promo strong { color: var(--text); letter-spacing: 0.02em; }
     .toast {
       position: fixed;
       bottom: 24px;
       left: 50%;
-      transform: translateX(-50%);
-      background: var(--text);
+      transform: translate(-50%, 12px);
+      background: #0f172a;
       color: #fff;
-      padding: 10px 20px;
-      border-radius: 8px;
+      padding: 11px 22px;
+      border-radius: 11px;
       font-size: 14px;
+      font-weight: 550;
+      box-shadow: 0 18px 35px -15px rgba(15, 23, 42, 0.8);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.25s ease;
-      z-index: 20;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 50;
+      max-width: calc(100vw - 40px);
+      text-align: center;
     }
-    .toast.show { opacity: 1; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    @media (max-width: 760px) {
+      .header-inner { flex-direction: column; align-items: stretch; padding: 12px 18px; }
+      .tabs { justify-content: center; }
+      main { padding: 28px 16px 70px; }
+      .panel { padding: 30px 22px; border-radius: 18px; }
+      .stats, .cards { grid-template-columns: 1fr; }
+      .actions .btn { flex: 1 1 auto; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .panel.is-active { animation: none; }
+      .card, .toast, .btn { transition: none; }
+    }
   </style>
 </head>
 <body>
-  <nav>
-    <span class="brand">MetricsTest</span>
-    <a href="#home">Главная</a>
-    <a href="#form">Форма</a>
-    <a href="#buttons">Кнопки</a>
-  </nav>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#home" data-tab-link="panel-home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
+        </span>
+        MetricsTest
+      </a>
+      <nav class="tabs" role="tablist" aria-label="Разделы страницы">
+        <button class="tab" role="tab" id="tab-home" aria-controls="panel-home" aria-selected="true" tabindex="0">Главная</button>
+        <button class="tab" role="tab" id="tab-form" aria-controls="panel-form" aria-selected="false" tabindex="-1">Форма</button>
+        <button class="tab" role="tab" id="tab-buttons" aria-controls="panel-buttons" aria-selected="false" tabindex="-1">Кнопки</button>
+      </nav>
+    </div>
+  </header>
 
   <main>
-    <section id="home">
-      <h1>Тестовая страница аналитики</h1>
+    <section class="panel is-active" id="panel-home" role="tabpanel" aria-labelledby="tab-home">
+      <span class="eyebrow"><span class="dot"></span>self-hosted analytics demo</span>
+      <h1>Тестовая страница<br><span class="gradient-text">для проверки аналитики</span></h1>
       <p class="lead">
-        Статическая страница для проверки self-hosted систем аналитики
-        (Rybbit и Openpanel). Публикуется через GitHub Pages и отправляет
-        события на публичные бэкенды.
+        Статическая страница для проверки self-hosted Rybbit и Openpanel.
+        Публикуется на GitHub Pages и отправляет события на оба бэкенда.
       </p>
-      <button type="button" class="btn btn-primary" id="cta-start" data-rybbit-event="cta_click" data-track="cta_click">Начать</button>
-      <button type="button" class="btn btn-outline" id="cta-learn-more">Узнать больше</button>
-      <p class="hint">Кнопка «Начать» прокручивает к форме, «Узнать больше» — к разделу с кнопками.</p>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="cta-start" data-rybbit-event="cta_click" data-track="cta_click">
+          Начать
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+        </button>
+        <button type="button" class="btn btn-ghost" id="cta-learn-more">Узнать больше</button>
+      </div>
+      <div class="stats">
+        <div class="stat"><strong>2</strong><span>трекера: Rybbit и Openpanel</span></div>
+        <div class="stat"><strong>4</strong><span>кастомных события</span></div>
+        <div class="stat"><strong>3</strong><span>шага воронки</span></div>
+      </div>
     </section>
 
-    <section id="form">
+    <section class="panel" id="panel-form" role="tabpanel" aria-labelledby="tab-form" hidden>
       <h2>Демо-форма</h2>
-      <p class="lead">Заполните поля и отправьте форму — событие отправки уйдёт в системы аналитики.</p>
+      <p class="lead">Заполните поля и отправьте форму — событие отправки уйдёт в обе системы аналитики.</p>
       <form id="demo-form" novalidate>
-        <div>
+        <div class="field">
           <label for="field-name">Имя</label>
-          <input type="text" id="field-name" name="name" placeholder="Иван Иванов" required>
+          <input type="text" id="field-name" name="name" placeholder="Иван Иванов" autocomplete="name" required>
         </div>
-        <div>
+        <div class="field">
           <label for="field-email">Email</label>
-          <input type="email" id="field-email" name="email" placeholder="ivan@example.com" required>
+          <input type="email" id="field-email" name="email" placeholder="ivan@example.com" autocomplete="email" required>
         </div>
         <button type="submit" class="btn btn-primary">Отправить</button>
       </form>
-      <div class="form-success" id="form-success">Спасибо! Форма отправлена (демо-режим).</div>
+      <div class="form-success" id="form-success" role="status">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+        Спасибо! Форма отправлена (демо-режим).
+      </div>
+      <p class="hint">Данные никуда не отправляются — фиксируется только событие формы.</p>
     </section>
 
-    <section id="buttons">
+    <section class="panel" id="panel-buttons" role="tabpanel" aria-labelledby="tab-buttons" hidden>
       <h2>Демо-кнопки</h2>
-      <p class="lead">Три кнопки с разными действиями: скачивание, копирование и уведомление.</p>
-      <button type="button" class="btn btn-secondary" id="btn-download" data-rybbit-event="demo_button_click" data-rybbit-prop-button-id="download" data-track="demo_button_click" data-button-id="download">Скачать отчёт</button>
-      <button type="button" class="btn btn-secondary" id="btn-copy" data-rybbit-event="demo_button_click" data-rybbit-prop-button-id="copy" data-track="demo_button_click" data-button-id="copy">Скопировать промокод</button>
-      <button type="button" class="btn btn-secondary" id="btn-toast" data-rybbit-event="demo_button_click" data-rybbit-prop-button-id="toast" data-track="demo_button_click" data-button-id="toast">Показать уведомление</button>
-      <p class="hint">Промокод: <strong id="promo-code">METRICS-2026</strong></p>
+      <p class="lead">Три кнопки с разными действиями, чтобы проверить кастомные события и их свойства.</p>
+      <div class="cards">
+        <article class="card">
+          <div class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+          </div>
+          <h3>Скачать отчёт</h3>
+          <p>Генерирует демо-файл прямо в браузере.</p>
+          <button type="button" class="btn btn-ghost" id="btn-download" data-rybbit-event="demo_button_click" data-rybbit-prop-button-id="download" data-track="demo_button_click" data-button-id="download">Скачать</button>
+        </article>
+        <article class="card">
+          <div class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </div>
+          <h3>Скопировать промокод</h3>
+          <p>Копирует промокод в буфер обмена.</p>
+          <button type="button" class="btn btn-ghost" id="btn-copy" data-rybbit-event="demo_button_click" data-rybbit-prop-button-id="copy" data-track="demo_button_click" data-button-id="copy">Скопировать</button>
+        </article>
+        <article class="card">
+          <div class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+          </div>
+          <h3>Показать уведомление</h3>
+          <p>Выводит всплывающее сообщение.</p>
+          <button type="button" class="btn btn-ghost" id="btn-toast" data-rybbit-event="demo_button_click" data-rybbit-prop-button-id="toast" data-track="demo_button_click" data-button-id="toast">Показать</button>
+        </article>
+      </div>
+      <p class="promo">Промокод: <strong id="promo-code">METRICS-2026</strong></p>
     </section>
   </main>
 
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
     (function () {
+      var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+      var panels = Array.prototype.slice.call(document.querySelectorAll('[role="tabpanel"]'));
       var toastEl = document.getElementById('toast');
       var toastTimer = null;
+
       function showToast(text) {
         toastEl.textContent = text;
         toastEl.classList.add('show');
@@ -198,12 +478,55 @@
         }, 2500);
       }
 
+      function activate(panelId, scroll) {
+        tabs.forEach(function (tab) {
+          var active = tab.getAttribute('aria-controls') === panelId;
+          tab.setAttribute('aria-selected', active ? 'true' : 'false');
+          tab.tabIndex = active ? 0 : -1;
+        });
+        panels.forEach(function (panel) {
+          var active = panel.id === panelId;
+          panel.hidden = !active;
+          panel.classList.toggle('is-active', active);
+        });
+        if (scroll) {
+          var target = document.getElementById(panelId);
+          if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+
+      tabs.forEach(function (tab, index) {
+        tab.addEventListener('click', function () {
+          activate(tab.getAttribute('aria-controls'), false);
+        });
+        tab.addEventListener('keydown', function (e) {
+          var next = null;
+          if (e.key === 'ArrowRight') next = (index + 1) % tabs.length;
+          if (e.key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length;
+          if (e.key === 'Home') next = 0;
+          if (e.key === 'End') next = tabs.length - 1;
+          if (next !== null) {
+            e.preventDefault();
+            tabs[next].focus();
+            activate(tabs[next].getAttribute('aria-controls'), false);
+          }
+        });
+      });
+
+      document.querySelectorAll('[data-tab-link]').forEach(function (link) {
+        link.addEventListener('click', function (e) {
+          e.preventDefault();
+          activate(link.getAttribute('data-tab-link'), false);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+
       document.getElementById('cta-start').addEventListener('click', function () {
-        document.getElementById('form').scrollIntoView({ behavior: 'smooth' });
+        activate('panel-form', true);
       });
 
       document.getElementById('cta-learn-more').addEventListener('click', function () {
-        document.getElementById('buttons').scrollIntoView({ behavior: 'smooth' });
+        activate('panel-buttons', true);
       });
 
       document.getElementById('demo-form').addEventListener('submit', function (e) {
@@ -214,7 +537,8 @@
           showToast('Заполните имя и корректный email');
           return;
         }
-        document.getElementById('form-success').style.display = 'block';
+        var success = document.getElementById('form-success');
+        success.classList.add('show');
         showToast('Форма отправлена: ' + name);
         if (window.rybbit) rybbit.event('form_submit', { form: 'demo-form' });
         if (window.op) op('track', 'form_submit', { form: 'demo-form' });
