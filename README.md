@@ -19,15 +19,18 @@
 
 ### Rybbit
 
-- Скрипт: `https://rybbit.dev.altcraft.com/api/script.js?siteId=8ae159e0de32`
-- Дашборд: `https://rybbit.dev.altcraft.com/`
+- Скрипт: `<RYBBIT_HOST>/api/script.js?siteId=8ae159e0de32`
+- Дашборд: `<RYBBIT_HOST>/`
 
 ### Openpanel
 
-- API: `https://openpanel.dev.altcraft.com/api`
-- Скрипт: `https://openpanel.dev.altcraft.com/op1.js`
+- API: `<OPENPANEL_HOST>/api`
+- Скрипт: `<OPENPANEL_HOST>/op1.js`
 - Client ID: `649648d9-d2a4-4a62-9600-f919195de7e6`
-- Дашборд: `https://openpanel.dev.altcraft.com/`
+- Дашборд: `<OPENPANEL_HOST>/`
+
+Реальные адреса инстансов заданы только в `index.html` (в тегах подключения
+трекеров) — без них страница не сможет отправлять события.
 
 ## События
 
