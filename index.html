@@ -29,6 +29,31 @@
     });
   </script>
   <script src="https://openpanel.dev.altcraft.com/op1.js" defer async></script>
+  <!-- OpenReplay Tracking Code for Kuribayashi444 -->
+  <script>
+    var initOpts = {
+      projectKey: "MKVcHSYpLwlS9LpG88gg",
+      ingestPoint: "https://openreplay.dev.altcraft.com/ingest",
+      defaultInputMode: 0,
+      obscureTextNumbers: false,
+      obscureTextEmails: false,
+    };
+    var startOpts = { userID: "" };
+    (function(A,s,a,y,e,r){
+      r=window.OpenReplay=[e,r,y,[s-1,e]];
+      s=document.createElement('script');s.src=A;s.async=!a;
+      document.getElementsByTagName('head')[0].appendChild(s);
+      r.start=function(v){r.push([0])};
+      r.stop=function(v){r.push([1])};
+      r.setUserID=function(id){r.push([2,id])};
+      r.setUserAnonymousID=function(id){r.push([3,id])};
+      r.setMetadata=function(k,v){r.push([4,k,v])};
+      r.event=function(k,p,i){r.push([5,k,p,i])};
+      r.issue=function(k,p){r.push([6,k,p])};
+      r.isActive=function(){return false};
+      r.getSessionToken=function(){};
+    })("//static.openreplay.com/18.2.0/openreplay-assist.js",1,0,initOpts,startOpts);
+  </script>
   <style>
     :root {
       --bg: #f5f6fb;
@@ -389,8 +414,8 @@
       <span class="eyebrow"><span class="dot"></span>self-hosted analytics demo</span>
       <h1>Тестовая страница<br><span class="gradient-text">для проверки аналитики</span></h1>
       <p class="lead">
-        Статическая страница для проверки self-hosted Rybbit и Openpanel.
-        Публикуется на GitHub Pages и отправляет события на оба бэкенда.
+        Статическая страница для проверки self-hosted Rybbit, Openpanel и OpenReplay.
+        Публикуется на GitHub Pages и отправляет события во все три бэкенда.
       </p>
       <div class="actions">
         <button type="button" class="btn btn-primary" id="cta-start" data-rybbit-event="cta_click" data-track="cta_click">
@@ -400,7 +425,7 @@
         <button type="button" class="btn btn-ghost" id="cta-learn-more">Узнать больше</button>
       </div>
       <div class="stats">
-        <div class="stat"><strong>2</strong><span>трекера: Rybbit и Openpanel</span></div>
+        <div class="stat"><strong>3</strong><span>трекера: Rybbit, Openpanel и OpenReplay</span></div>
         <div class="stat"><strong>4</strong><span>кастомных события</span></div>
         <div class="stat"><strong>3</strong><span>шага воронки</span></div>
       </div>
@@ -479,6 +504,7 @@
       }
 
       function activate(panelId, scroll) {
+        if (window.OpenReplay) OpenReplay.event('tab_view', { tab: panelId });
         tabs.forEach(function (tab) {
           var active = tab.getAttribute('aria-controls') === panelId;
           tab.setAttribute('aria-selected', active ? 'true' : 'false');
@@ -522,6 +548,7 @@
       });
 
       document.getElementById('cta-start').addEventListener('click', function () {
+        if (window.OpenReplay) OpenReplay.event('cta_click');
         activate('panel-form', true);
       });
 
@@ -542,6 +569,7 @@
         showToast('Форма отправлена: ' + name);
         if (window.rybbit) rybbit.event('form_submit', { form: 'demo-form' });
         if (window.op) op('track', 'form_submit', { form: 'demo-form' });
+        if (window.OpenReplay) OpenReplay.event('form_submit', { form: 'demo-form' });
         this.reset();
       });
 
@@ -559,6 +587,7 @@
         a.remove();
         URL.revokeObjectURL(url);
         showToast('Файл metrics-test-report.txt скачан');
+        if (window.OpenReplay) OpenReplay.event('demo_button_click', { button_id: 'download' });
       });
 
       document.getElementById('btn-copy').addEventListener('click', function () {
@@ -567,6 +596,8 @@
           showToast('Промокод ' + text + ' скопирован');
           if (window.rybbit) rybbit.event('promo_copied', { promo: text });
           if (window.op) op('track', 'promo_copied', { promo: text });
+          if (window.OpenReplay) OpenReplay.event('demo_button_click', { button_id: 'copy' });
+          if (window.OpenReplay) OpenReplay.event('promo_copied', { promo: text });
         }
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text).then(done, function () { showToast(text); });
@@ -583,6 +614,7 @@
 
       document.getElementById('btn-toast').addEventListener('click', function () {
         showToast('Это тестовое уведомление');
+        if (window.OpenReplay) OpenReplay.event('demo_button_click', { button_id: 'toast' });
       });
     })();
   </script>

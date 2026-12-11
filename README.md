@@ -1,8 +1,9 @@
 # metrics-test-webpage
 
 Тестовая статическая страница для проверки self-hosted систем веб-аналитики
-[Rybbit](https://github.com/rybbit-io/rybbit) и
-[Openpanel](https://github.com/Openpanel-dev/openpanel).
+[Rybbit](https://github.com/rybbit-io/rybbit),
+[Openpanel](https://github.com/Openpanel-dev/openpanel) и
+[OpenReplay](https://github.com/openreplay/openreplay).
 
 Публикуется через GitHub Pages:
 `https://kuribayashi444.github.io/metrics-test-webpage/`.
@@ -31,12 +32,19 @@
 - Client ID: `649648d9-d2a4-4a62-9600-f919195de7e6`
 - Дашборд: `<OPENPANEL_HOST>/`
 
+### OpenReplay
+
+- Ingest: `<OPENREPLAY_HOST>/ingest`
+- Скрипт: `//static.openreplay.com/18.2.0/openreplay-assist.js` (сборка с Assist)
+- Project key: `MKVcHSYpLwlS9LpG88gg`
+- Дашборд: `<OPENREPLAY_HOST>/`
+
 Реальные адреса инстансов заданы только в `index.html` (в тегах подключения
 трекеров) — без них страница не сможет отправлять события.
 
 ## События
 
-Просмотры страниц собираются автоматически обоими трекерами.
+Просмотры страниц собираются автоматически всеми трекерами.
 
 Кастомные события:
 
@@ -46,6 +54,9 @@
 | `demo_button_click` | кнопки раздела «Демо-кнопки» | `button_id` (`download` / `copy` / `toast`) |
 | `form_submit` | успешная отправка формы | `form` |
 | `promo_copied` | копирование промокода | `promo` |
+| `tab_view` | переключение вкладок (разделов) | `tab` |
+
+События отправляются в Rybbit (`rybbit.event`), Openpanel (`op('track', …)`) и OpenReplay (`OpenReplay.event`).
 
 ## Воронка
 
